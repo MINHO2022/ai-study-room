@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MissionDao {
-    private Connection connect() throws SQLException {
+    static Connection connect() throws SQLException {
         return DriverManager.getConnection("jdbc:h2:~/ai-study-room");
     }
 
