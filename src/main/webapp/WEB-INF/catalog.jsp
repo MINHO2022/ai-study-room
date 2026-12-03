@@ -1,0 +1,23 @@
+<%@ page contentType="text/html;charset=UTF-8" import="java.util.List" %>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 활용 학습실</title>
+<style>body{max-width:48rem;margin:4rem auto;padding:0 1.25rem;font:1rem/1.7 system-ui;color:#18352e;background:#f8faf6}h1{letter-spacing:-.05em}li{padding:.45rem;border-bottom:1px solid #d3dfd5}fieldset{border:1px solid #a2b8ac;padding:1rem}button{padding:.5rem 1rem}</style></head>
+<body><main><h1>AI 활용 학습실</h1>
+<h2>주간 예약 연습</h2>
+<form id="practice"><fieldset><legend>다음 주에도 금요일 오후 4시에 알림을 받으려면?</legend>
+<label><input required type="radio" name="repeat" value="once"> 이번 금요일만</label>
+<label><input required type="radio" name="repeat" value="weekly"> 매주 금요일</label>
+<button>선택 확인</button></fieldset></form>
+<p id="feedback" role="status"></p>
+<h2>전체 과정</h2><ul>
+<% for (Object title : (List<?>)request.getAttribute("titles")) { %>
+<li><%= title.toString().replace("&","&amp;").replace("<","&lt;").replace(">","&gt;") %></li>
+<% } %></ul></main>
+<script>
+document.querySelector('#practice').addEventListener('submit', event => {
+  event.preventDefault();
+  const weekly = new FormData(event.target).get('repeat') === 'weekly';
+  document.querySelector('#feedback').textContent = weekly
+    ? '매주 반복되므로 다음 주 금요일에도 알림이 옵니다.'
+    : '이번 금요일에 한 번만 실행됩니다. 반복 주기를 다시 골라 보세요.';
+});
+</script></body></html>
