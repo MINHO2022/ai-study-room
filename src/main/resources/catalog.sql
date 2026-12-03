@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS mission (id INTEGER PRIMARY KEY, service VARCHAR(20) NOT NULL, title VARCHAR(100) NOT NULL);
+INSERT INTO mission SELECT 1, '공통', '공통 · 목표가 분명한 요청 만들기' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 1);
+INSERT INTO mission SELECT 2, 'ChatGPT', 'ChatGPT · Space' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 2);
+INSERT INTO mission SELECT 3, 'ChatGPT', 'ChatGPT · 주간 예약' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 3);
+INSERT INTO mission SELECT 4, 'ChatGPT', 'ChatGPT · 학습 모드' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 4);
+INSERT INTO mission SELECT 5, 'ChatGPT', 'ChatGPT · 프로젝트' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 5);
+INSERT INTO mission SELECT 6, 'ChatGPT', 'ChatGPT · 메모리 관리' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 6);
+INSERT INTO mission SELECT 7, 'Claude', 'Claude · Projects' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 7);
+INSERT INTO mission SELECT 8, 'Claude', 'Claude · 플러그인' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 8);
+INSERT INTO mission SELECT 9, 'Claude', 'Claude · Artifacts' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 9);
+INSERT INTO mission SELECT 10, 'Claude', 'Claude · 커넥터' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 10);
+INSERT INTO mission SELECT 11, 'Claude', 'Claude · 사용량 관리' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 11);
+INSERT INTO mission SELECT 12, 'Gemini', 'Gemini · 연결된 앱' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 12);
+INSERT INTO mission SELECT 13, 'Gemini', 'Gemini · 예약 작업' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 13);
+INSERT INTO mission SELECT 14, 'Gemini', 'Gemini · Gems' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 14);
+INSERT INTO mission SELECT 15, 'Gemini', 'Gemini · Canvas' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 15);
+INSERT INTO mission SELECT 16, 'Gemini', 'Gemini · 모델 선택' WHERE NOT EXISTS (SELECT 1 FROM mission WHERE id = 16);
