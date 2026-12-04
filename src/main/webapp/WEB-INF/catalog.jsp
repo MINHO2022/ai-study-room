@@ -7,6 +7,7 @@
 <a href="signup">회원가입</a> · <a href="login">로그인</a>
 <% } else { %>
 <span>${sessionScope.loginId} 님</span>
+<a href="experience">기능 경험 설문</a>
 <form method="post" action="logout"><input type="hidden" name="csrf" value="${sessionScope.csrf}"><button>로그아웃</button></form>
 <% } %></nav>
 <h2>주간 예약 연습</h2>

@@ -28,3 +28,9 @@ CREATE TABLE IF NOT EXISTS member_service (
     service VARCHAR(20) NOT NULL,
     PRIMARY KEY (member_id, service)
 );
+
+CREATE TABLE IF NOT EXISTS member_experience (
+    member_id BIGINT NOT NULL REFERENCES member_account(id),
+    mission_id INTEGER NOT NULL REFERENCES mission(id),
+    PRIMARY KEY (member_id, mission_id)
+);
