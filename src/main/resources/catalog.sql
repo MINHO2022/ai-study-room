@@ -34,3 +34,63 @@ CREATE TABLE IF NOT EXISTS member_experience (
     mission_id INTEGER NOT NULL REFERENCES mission(id),
     PRIMARY KEY (member_id, mission_id)
 );
+
+CREATE TABLE IF NOT EXISTS mission_priority (
+    occupation VARCHAR(20) NOT NULL,
+    mission_id INTEGER NOT NULL REFERENCES mission(id),
+    priority INTEGER NOT NULL,
+    PRIMARY KEY (occupation, mission_id)
+);
+CREATE TABLE IF NOT EXISTS member_completion (
+    member_id BIGINT NOT NULL REFERENCES member_account(id),
+    mission_id INTEGER NOT NULL REFERENCES mission(id),
+    PRIMARY KEY (member_id, mission_id)
+);
+
+MERGE INTO mission_priority (occupation, mission_id, priority)
+KEY (occupation, mission_id) VALUES
+('사무·기획', 3, 1),
+('사무·기획', 13, 1),
+('사무·기획', 5, 2),
+('사무·기획', 7, 2),
+('사무·기획', 12, 2),
+('사무·기획', 2, 3),
+('사무·기획', 8, 3),
+('사무·기획', 10, 3),
+('사무·기획', 14, 3),
+('사무·기획', 6, 4),
+('사무·기획', 9, 4),
+('사무·기획', 15, 4),
+('사무·기획', 4, 5),
+('사무·기획', 11, 5),
+('사무·기획', 16, 5),
+('교육·연구', 4, 1),
+('교육·연구', 14, 1),
+('교육·연구', 5, 2),
+('교육·연구', 7, 2),
+('교육·연구', 15, 2),
+('교육·연구', 2, 3),
+('교육·연구', 9, 3),
+('교육·연구', 12, 3),
+('교육·연구', 3, 4),
+('교육·연구', 10, 4),
+('교육·연구', 13, 4),
+('교육·연구', 6, 5),
+('교육·연구', 8, 5),
+('교육·연구', 11, 5),
+('교육·연구', 16, 5),
+('개발·IT', 9, 1),
+('개발·IT', 15, 1),
+('개발·IT', 5, 2),
+('개발·IT', 7, 2),
+('개발·IT', 10, 2),
+('개발·IT', 2, 3),
+('개발·IT', 8, 3),
+('개발·IT', 16, 3),
+('개발·IT', 6, 4),
+('개발·IT', 11, 4),
+('개발·IT', 12, 4),
+('개발·IT', 3, 5),
+('개발·IT', 4, 5),
+('개발·IT', 13, 5),
+('개발·IT', 14, 5);
