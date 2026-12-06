@@ -24,6 +24,11 @@ public class CatalogServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
         try {
+            response.setHeader("Cache-Control", "no-store");
+            HttpSession session = request.getSession(false);
+            if (session != null && session.getAttribute("memberId") instanceof Long memberId) {
+                request.setAttribute("recommendation", missions.recommendedTitle(memberId));
+            }
             request.setAttribute("titles", missions.titles());
             request.getRequestDispatcher("/WEB-INF/catalog.jsp").forward(request, response);
         } catch (SQLException error) {

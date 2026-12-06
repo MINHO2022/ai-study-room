@@ -10,13 +10,22 @@
 <a href="experience">기능 경험 설문</a>
 <form method="post" action="logout"><input type="hidden" name="csrf" value="${sessionScope.csrf}"><button>로그아웃</button></form>
 <% } %></nav>
+<% if (session.getAttribute("memberId") != null) { %>
+<section><h2>추천 수업</h2>
+<% String recommendation = (String) request.getAttribute("recommendation");
+   if (recommendation == null) { %>
+<p>선택한 서비스에서 새로 추천할 수업이 없습니다. <a href="#courses">전체 과정 보기</a></p>
+<% } else { %>
+<p><strong><%= recommendation.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;") %></strong></p>
+<p>사용 중인 서비스에서 경험하거나 완료한 수업을 제외하고 직군에 맞춰 골랐습니다.</p>
+<% } %></section><% } %>
 <h2>주간 예약 연습</h2>
 <form id="practice"><fieldset><legend>다음 주에도 금요일 오후 4시에 알림을 받으려면?</legend>
 <label><input required type="radio" name="repeat" value="once"> 이번 금요일만</label>
 <label><input required type="radio" name="repeat" value="weekly"> 매주 금요일</label>
 <button>선택 확인</button></fieldset></form>
 <p id="feedback" role="status"></p>
-<h2>전체 과정</h2><ul>
+<h2 id="courses">전체 과정</h2><ul>
 <% for (Object title : (List<?>)request.getAttribute("titles")) { %>
 <li><%= title.toString().replace("&","&amp;").replace("<","&lt;").replace(">","&gt;") %></li>
 <% } %></ul></main>
