@@ -1,11 +1,15 @@
 package study;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.*;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @WebServlet("/experience")
@@ -26,7 +30,12 @@ public class ExperienceServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException, ServletException {
         try {
-            req.setAttribute("options", experience.options((Long) req.getSession().getAttribute("memberId")));
+            long memberId = (Long) req.getSession().getAttribute("memberId");
+            Map<String, List<ExperienceDao.Option>> groups = new LinkedHashMap<>();
+            for (ExperienceDao.Option option : experience.options(memberId)) {
+                groups.computeIfAbsent(option.service(), key -> new ArrayList<>()).add(option);
+            }
+            req.setAttribute("groups", groups);
             req.getRequestDispatcher("/WEB-INF/experience.jsp").forward(req, res);
         } catch (SQLException e) {
             throw new ServletException("기능 경험 조회 실패", e);

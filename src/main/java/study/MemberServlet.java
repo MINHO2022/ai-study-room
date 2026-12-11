@@ -1,8 +1,8 @@
 package study;
 
-import jakarta.servlet.ServletException;
-import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.*;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.*;
@@ -21,6 +21,7 @@ public class MemberServlet extends HttpServlet {
         }
         HttpSession session = req.getSession();
         if (session.getAttribute("csrf") == null) session.setAttribute("csrf", UUID.randomUUID().toString());
+        req.setAttribute("signup", "/signup".equals(req.getServletPath()));
         req.setAttribute("jobs", JOBS);
         req.setAttribute("services", SERVICES);
         res.setHeader("Cache-Control", "no-store");

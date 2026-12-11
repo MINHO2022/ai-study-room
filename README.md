@@ -4,11 +4,18 @@
 
 ## 실행
 
-JDK 17과 Maven으로 `mvn clean package`를 실행한다. 생성된 `target/ai-study-room.war`를 Tomcat 10.1의 webapps에 복사하고 서버를 시작한다. 브라우저에서 http://localhost:8080/ai-study-room/ 을 연다. Eclipse에서는 Existing Maven Projects로 가져와 Tomcat 10.1에 추가할 수 있다.
+1. Eclipse IDE for Enterprise Java and Web Developers에서 JDK 17을 선택한다. 기존 수업용 Tomcat 9.0 서버를 사용한다.
+2. ZIP을 작업공간 밖에 풀고 File → Import → Maven → Existing Maven Projects에서 pom.xml이 있는 폴더를 선택한다. Maven이 의존성을 처음 받으려면 인터넷 연결이 필요하다.
+3. Servers에서 Tomcat v9.0 → Add and Remove를 열어 ai-study-room을 추가하고 서버를 시작한다.
+4. 수업 포트가 9080이면 http://localhost:9080/ai-study-room/courses 로 접속한다. 기본 포트는 8080이다. Eclipse의 서버 설정에서 HTTP 포트와 Modules의 Path를 확인할 수 있다.
 
-## 첫 버전
+명령줄에서는 JDK 17로 `mvn clean package`를 실행하고 `target/ai-study-room.war`를 Tomcat 9의 webapps에 복사한다. H2는 JDBC 임베디드 방식으로 실행하고 데이터는 서버 계정의 홈에 저장한다.
 
-브라우저에서 /courses를 열면 CatalogServlet이 MissionDao를 통해 H2의 수업 제목을 읽고 catalog.jsp로 전달한다. H2 파일은 Tomcat 실행 계정의 홈에 생성된다. 첫 출시에는 16개 과정의 목록과 주간 예약 연습이 들어 있다. 선택 결과는 현재 화면에서만 확인한다.
+## 시연
+
+비회원 홈에서 16개 수업을 확인한다. 회원가입에서 직군과 서비스를 선택하고 홈의 추천 제목을 확인한다. 경험 설문에서 그 수업을 체크하고 저장하면 추천이 바뀐다. 로그아웃 후 다시 로그인해 체크가 유지되는지 확인한다. 주간 예약 연습은 현재 화면에서 정답과 오답에 대한 피드백을 보여준다.
+
+`CatalogServlet`은 `MissionDao`를 통해 목록을 조회하고 request에 담아 JSP로 forward한다. JSP는 EL과 JSTL로 화면을 구성한다. 회원 정보는 세션으로 식별하고 설문 저장 뒤에는 redirect로 조회 화면을 연다.
 
 ## 개발 순서
 
@@ -23,3 +30,5 @@ JDK 17과 Maven으로 `mvn clean package`를 실행한다. 생성된 `target/ai-
 - 2026-12-04 · 회원가입에서 직군과 사용 서비스를 저장한다. 가입 직후 로그인되며, 홈에서 로그아웃하거나 기존 아이디로 다시 로그인할 수 있다.
 - 2026-12-05 · 홈의 기능 경험 설문에서 가입 시 선택한 서비스의 기능을 체크하고 다시 수정할 수 있다. 응답은 회원별로 저장하며 전체 해제도 가능하다.
 - 2026-12-06 · 홈에서 선택한 서비스의 미경험·미완료 수업 한 개를 직군 우선순위와 미션 ID 순으로 추천한다. 후보가 없으면 전체 과정으로 안내한다.
+
+- 2026-12-11 · Tomcat 9.0과 Servlet 4.0에 맞추고 회원 화면·수업 목록·경험 설문을 EL/JSTL로 렌더링한다.
