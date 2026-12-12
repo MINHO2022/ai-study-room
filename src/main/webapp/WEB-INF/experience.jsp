@@ -1,19 +1,12 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>기능 경험 설문 · AI 활용 학습실</title>
-<style>body{max-width:40rem;margin:3rem auto;padding:0 1rem;font:1rem/1.7 system-ui}fieldset{margin:1rem 0}label{display:block}button{font:inherit}</style>
-</head><body><main><a href="courses">학습실 홈</a><h1>기능 경험 설문</h1>
-<p>사용해 본 기능을 선택하세요. 모두 처음이라면 빈 상태로 저장하세요.</p>
-<c:if test="${param.saved eq '1'}"><p role="status">응답을 저장했습니다.</p></c:if>
-<form method="post" action="experience">
-<input type="hidden" name="csrf" value="${sessionScope.csrf}">
-<c:forEach var="group" items="${groups}">
-<fieldset><legend><c:out value="${group.key}"/></legend>
-<c:forEach var="option" items="${group.value}">
-<label><input type="checkbox" name="mission" value="${option.id()}" ${option.selected() ? 'checked' : ''}><c:out value="${option.title()}"/></label>
-</c:forEach>
-</fieldset>
-</c:forEach>
-<button>응답 저장</button></form></main></body></html>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기능 경험 조사 · AI 활용 학습실</title><link rel="stylesheet" href="assets/study.css"></head>
+<body><header><div class="bar"><a class="brand" href="courses">AI 활용 학습실</a><nav><a href="courses">학습 홈</a></nav></div></header>
+<main class="narrow"><h1>어떤 기능을 써 봤나요?</h1><p>직접 써 본 기능만 체크하세요. 처음이라면 비워 두어도 돼요. 체크한 기능은 첫 추천에서 빠집니다.</p>
+<form class="sheet" method="post" action="experience"><input type="hidden" name="csrf" value="${sessionScope.csrf}">
+<c:forEach var="group" items="${groups}"><fieldset><legend><c:out value="${group.key}"/></legend><div class="choices">
+<c:forEach var="option" items="${group.value}"><label class="pick"><input type="checkbox" name="mission" value="${option.id()}" ${option.selected() ? 'checked' : ''}><c:out value="${fn:substringAfter(option.title(), ' · ')}"/></label></c:forEach>
+</div></fieldset></c:forEach>
+<button class="primary">저장하고 추천 보기</button></form></main></body></html>
