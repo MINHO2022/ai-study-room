@@ -10,7 +10,13 @@ import java.util.*;
 @WebServlet(urlPatterns = {"/signup", "/login", "/logout"})
 public class MemberServlet extends HttpServlet {
     private final MemberDao members = new MemberDao();
-    private static final List<String> JOBS = List.of("사무·기획", "교육·연구", "개발·IT");
+    // The keys also identify existing member accounts and recommendation priorities in H2.
+    private static final Map<String, String> ACTIVITIES = new LinkedHashMap<>();
+    static {
+        ACTIVITIES.put("사무·기획", "회의 메모");
+        ACTIVITIES.put("교육·연구", "관찰 기록");
+        ACTIVITIES.put("개발·IT", "오류 로그");
+    }
     private static final List<String> SERVICES = List.of("ChatGPT", "Claude", "Gemini");
 
     @Override
@@ -22,8 +28,10 @@ public class MemberServlet extends HttpServlet {
         HttpSession session = req.getSession();
         if (session.getAttribute("csrf") == null) session.setAttribute("csrf", UUID.randomUUID().toString());
         req.setAttribute("signup", "/signup".equals(req.getServletPath()));
-        req.setAttribute("jobs", JOBS);
+        req.setAttribute("activities", ACTIVITIES);
         req.setAttribute("services", SERVICES);
+        String[] selected = req.getParameterValues("service");
+        req.setAttribute("selectedServices", selected == null ? List.of() : Arrays.asList(selected));
         res.setHeader("Cache-Control", "no-store");
         req.getRequestDispatcher("/WEB-INF/member.jsp").forward(req, res);
     }
@@ -46,14 +54,14 @@ public class MemberServlet extends HttpServlet {
         String login = Objects.toString(req.getParameter("login"), "").trim();
         String password = Objects.toString(req.getParameter("password"), "");
         boolean signup = "/signup".equals(path);
-        String error = signup ? "아이디, 비밀번호, 직군과 사용 서비스를 확인해 주세요." : "아이디 또는 비밀번호를 확인해 주세요.";
+        String error = signup ? "아이디와 비밀번호를 확인하고, 자료 한 가지와 AI 한 개 이상을 골라 주세요." : "아이디 또는 비밀번호를 확인해 주세요.";
         Long id = null;
         if (login.matches("[A-Za-z0-9_]{3,32}") && password.length() >= 8 && password.length() <= 128) {
             try {
                 if (signup) {
                     String job = req.getParameter("job");
                     String[] picks = req.getParameterValues("service");
-                    if (job != null && JOBS.contains(job) && picks != null) {
+                    if (ACTIVITIES.containsKey(job) && picks != null) {
                         Set<String> selected = new LinkedHashSet<>(Arrays.asList(picks));
                         if (!selected.isEmpty() && SERVICES.containsAll(selected)) {
                             id = members.register(login, password, job, selected);
@@ -77,6 +85,6 @@ public class MemberServlet extends HttpServlet {
         session.setAttribute("memberId", id);
         session.setAttribute("loginId", login);
         session.setAttribute("csrf", UUID.randomUUID().toString());
-        res.sendRedirect(req.getContextPath() + "/courses");
+        res.sendRedirect(req.getContextPath() + (signup ? "/experience" : "/courses"));
     }
 }

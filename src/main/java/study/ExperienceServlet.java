@@ -65,6 +65,6 @@ public class ExperienceServlet extends HttpServlet {
         } catch (SQLException e) {
             throw new ServletException("기능 경험 저장 실패", e);
         }
-        res.sendRedirect(req.getContextPath() + "/experience?saved=1");
+        res.sendRedirect(req.getContextPath() + "/courses?survey=saved");
     }
 }
