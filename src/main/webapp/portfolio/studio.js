@@ -1,4 +1,5 @@
 'use strict';
+// 2026-12-18 (KST) · 예약 풀이에 요청 문장을 저장하고 기록에서 다시 편집한다.
 
 const view = document.getElementById('view');
 const lessonById = new Map(lessonList.map(lesson => [lesson.id, lesson]));
@@ -189,7 +190,7 @@ function explore(item,p) {
     const idx = Number(input.value); p.picks[item.id] = idx; persist(); document.getElementById('outcome').textContent = item.choices[idx][1];
   };
 }
-function weekly(item,p) {
+function weekly(item,p,retryIndex) {
   view.innerHTML = `${lessonHeader(item)}<div class="spread"><section class="sheet"><h2>내 말로 예약하기</h2>
     <p>매주 금요일 오후 4시, 팀 회의 전에 알림을 받고 싶어요.</p><form id="request-form">
     <label class="field">한 문장으로 써 보기<textarea name="request" rows="3" maxlength="240" placeholder="예: 금요일에 회의 알려 줘"></textarea></label>
@@ -202,6 +203,9 @@ function weekly(item,p) {
     <label class="pick"><input type="radio" name="answer" value="weekly" required>매주 금요일</label></div></fieldset>
     <button class="primary">풀이 제출</button></form><p id="result" role="status" class="feedback"></p>
     <div class="actions"><button id="again" hidden>다시 풀기</button><a href="#history">내 풀이 기록 보기</a></div></section>${reference(3)}`;
+  const requestInput = document.querySelector('#request-form textarea');
+  const previous = p.attempts[retryIndex];
+  if (previous && previous.request) requestInput.value = previous.request;
   const cycle = document.getElementById('cycle'), clock = document.getElementById('clock');
   function calendar() {
     const time = clock.value || '시간 미정';
@@ -234,7 +238,7 @@ function weekly(item,p) {
     const answer = form.elements.answer.value;
     if (!answer) return;
     const at = new Date().toISOString();
-    p.attempts.push({answer,at});
+    p.attempts.push({answer, at, request: requestInput.value.trim()});
     if (answer === 'weekly' && !p.completedAt) p.completedAt = at;
     persist();
     result.textContent = answer === 'weekly' ? '정답이에요. 매주 반복하므로 다음 주 금요일에도 알림이 와요.' : '이번 금요일에만 울려요. 다음 주에도 받으려면 반복 주기를 다시 골라 보세요.';
@@ -254,7 +258,8 @@ function historyView() {
   view.innerHTML = `<h1>학습 기록</h1><p>${current ? html(current) + ' 님 · ' + storageDescription() : '둘러보기 기록은 지금 연 페이지에서만 보여요.'}</p>
     <section class="sheet"><h2>예약 문제 풀이 ${attempts.length}건 · 완료 미션 ${p.completedAt ? '1' : '0'}개</h2>
     ${p.completedAt ? `<p>첫 정답 · ${html(koreanTime(p.completedAt))} (한국 시간)</p>` : ''}
-    ${attempts.length ? `<ol class="history">${attempts.map(entry => `<li><strong>${entry.answer === 'weekly' ? '정답 · 매주 금요일' : '오답 · 이번 금요일만'}</strong> <small>${html(koreanTime(entry.at))}</small></li>`).join('')}</ol>` :
+    ${attempts.length ? `<ol class="history">${attempts.map((entry, index) => `<li><strong>${entry.answer === 'weekly' ? '정답 · 매주 금요일' : '오답 · 이번 금요일만'}</strong> <small>${html(koreanTime(entry.at))}</small>
+      ${entry.request ? `<p>${html(entry.request)}</p><a href="#lesson-3/retry-${index}">이 문장 고쳐 쓰기</a>` : ''} </li>`).join('')}</ol>` :
       '<p>확인 문제에서 풀이를 제출하면 선택과 결과가 여기에 남아요. 경험 설문 체크와 요청 미리보기는 풀이에 포함하지 않아요.</p>'}
     ${link(3,last?.answer === 'once' ? '틀린 문제 다시 풀기' : '예약 문제 열기',true)}</section>
     ${p.started ? `<section class="sheet"><h2>마지막으로 연 수업</h2><p>${html(lessonName(p.started))}</p>${link(p.started,'이어서 보기')}</section>` : ''}`;
@@ -270,12 +275,13 @@ function render() {
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + route) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   }
-  const found = /^lesson-(\d+)$/.exec(route);
+  const retry = /^lesson-3\/retry-(\d+)$/.exec(route);
+  const found = /^lesson-(\d+)$/.exec(retry ? 'lesson-3' : route);
   const item = found && lessonById.get(Number(found[1]));
   if (item) {
     const p = profile(); p.started = item.id; persist();
     if (item.id === 1) common(item,p);
-    else if (item.id === 3) weekly(item,p);
+    else if (item.id === 3) weekly(item,p,retry ? Number(retry[1]) : undefined);
     else explore(item,p);
   } else if (route === 'catalog') catalog();
   else if (route === 'survey') survey();
