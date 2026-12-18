@@ -1,6 +1,7 @@
 'use strict';
 // 2026-12-18 (KST) · 예약 풀이에 요청 문장을 저장하고 기록에서 다시 편집한다.
 
+// 2026-12-19 (KST) · 학습 모드에서 JDBC 조회 순서를 힌트와 함께 복습한다.
 const view = document.getElementById('view');
 const lessonById = new Map(lessonList.map(lesson => [lesson.id, lesson]));
 const storageKey = 'ai-study-room.demo.v2';
@@ -190,6 +191,48 @@ function explore(item,p) {
     const idx = Number(input.value); p.picks[item.id] = idx; persist(); document.getElementById('outcome').textContent = item.choices[idx][1];
   };
 }
+function jdbcPractice(item, p) {
+  const steps = [
+    ['DB 연결', 'Connection', '수업 목록을 읽을 H2 데이터베이스에 먼저 접속하세요.'],
+    ['조회문 준비', 'PreparedStatement', '연결 객체로 SELECT 문을 준비하세요.'],
+    ['조회 실행', 'executeQuery()', '준비한 문장을 실행하면 조회 결과를 받을 수 있어요.'],
+    ['결과 읽기', 'ResultSet.next()', '결과에서 다음 행으로 이동한 뒤 수업 제목을 읽으세요.']
+  ];
+  let step = p.jdbcStep || 0;
+  function draw(message) {
+    const complete = step === steps.length;
+    view.innerHTML = `${lessonHeader(item)}
+      <section class="sheet"><h2>수업 목록이 뜨기까지</h2>
+      <p>ChatGPT 학습 모드처럼 한 단계씩 풀어 보는 모의 실습입니다. DAO에서 수업 제목을 조회하려면 다음에 무엇을 해야 할까요?</p>
+      ${step ? '<ol>' + steps.slice(0, step).map(([label, api]) => `<li>${label} · <code>${api}</code></li>`).join('') + '</ol>' : ''}
+      ${complete ? '<p>네 단계를 모두 연결했어요. 조회를 마치면 ResultSet과 문장, 연결을 닫습니다.</p><button id="restart">처음부터 다시 풀기</button>' :
+        `<fieldset><legend>${step + 1}/4 · 다음 단계 고르기</legend><div class="choices">
+        ${[2, 0, 3, 1].filter(i => i >= step).map(i => `<button type="button" data-step="${i}">${steps[i][0]} · ${steps[i][1]}</button>`).join('')}
+        </div></fieldset><button type="button" id="hint">힌트 보기</button>`}
+      <p id="jdbc-feedback" class="feedback" role="status"></p></section>${reference(item.id)}`;
+    const feedback = document.getElementById('jdbc-feedback');
+    feedback.textContent = message;
+    if (complete) {
+      document.getElementById('restart').onclick = () => advance(0);
+      return;
+    }
+    document.getElementById('hint').onclick = () => { feedback.textContent = steps[step][2]; };
+    for (const button of view.querySelectorAll('[data-step]')) {
+      button.onclick = () => {
+        if (Number(button.dataset.step) === step) advance(step + 1);
+        else feedback.textContent = '아직 그 단계에 필요한 준비가 남았어요. ' + steps[step][2];
+      };
+    }
+  }
+  function advance(next) {
+    step = next;
+    p.jdbcStep = next;
+    persist();
+    draw(next ? steps[next - 1][0] + ' 단계를 마쳤어요.' : '');
+    view.querySelector('button').focus();
+  }
+  draw('');
+}
 function weekly(item,p,retryIndex) {
   view.innerHTML = `${lessonHeader(item)}<div class="spread"><section class="sheet"><h2>내 말로 예약하기</h2>
     <p>매주 금요일 오후 4시, 팀 회의 전에 알림을 받고 싶어요.</p><form id="request-form">
@@ -282,6 +325,7 @@ function render() {
     const p = profile(); p.started = item.id; persist();
     if (item.id === 1) common(item,p);
     else if (item.id === 3) weekly(item,p,retry ? Number(retry[1]) : undefined);
+    else if (item.id === 4) jdbcPractice(item,p);
     else explore(item,p);
   } else if (route === 'catalog') catalog();
   else if (route === 'survey') survey();
