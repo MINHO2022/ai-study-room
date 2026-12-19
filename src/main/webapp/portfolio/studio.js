@@ -17,7 +17,7 @@ try {
   storageAvailable = false;
 }
 
-function fresh(material = 'meeting', services = []) {
+function fresh(material = 'review', services = []) {
   return {material, services, known: [], started: 0, picks: {}, draft: {}, attempts: [], completedAt: null};
 }
 let guest = fresh();
@@ -68,26 +68,26 @@ function storageDescription() {
 function setup() {
   const names = Object.keys(profiles);
   view.innerHTML = `<section class="spread"><div>
-    <h1>어떤 자료로<br>연습해 볼까요?</h1>
-    <p>회의 메모, 관찰 기록, 오류 로그. 같은 AI라도 내가 다루는 자료와 써 본 기능에 따라 시작할 수업이 달라져요.</p>
+    <h1>AI를 어디에 써 보고 싶나요?</h1>
+    <p>하고 싶은 일과 사용하는 AI를 고르면 첫 수업을 추천해요.</p>
     <form id="setup" class="sheet">
     <label class="field">연습 이름<input name="name" maxlength="32" autocomplete="off" placeholder="예: 민호" required></label>
-    <fieldset><legend>평소 다루는 자료</legend><div class="choices">${Object.entries(materials).map(([key,item]) =>
+    <fieldset><legend>실습 목적</legend><div class="choices">${Object.entries(purposes).map(([key,item]) =>
       `<label class="pick"><input type="radio" name="material" value="${key}" required>${item.label}</label>`).join('')}</div></fieldset>
     <fieldset><legend>사용하는 AI <small>여러 개 선택</small></legend><div class="choices">${serviceNames.map(service =>
       `<label class="pick"><input type="checkbox" name="service" value="${service}">${service}</label>`).join('')}</div></fieldset>
     <p class="hint">${storageDescription()} 서버 회원 계정과는 별도로 쓰는 이름이에요.</p>
-    <div class="actions"><button class="primary">기능 경험 조사로</button><button type="button" id="example">제안서 예시 채우기</button></div>
+    <div class="actions"><button class="primary">써 본 기능 고르기</button><button type="button" id="example">팀플 예시로 채우기</button></div>
     <p id="setup-error" role="alert"></p></form></div>
-    <aside class="example"><h2>금요일 회의가 다음 주에도 있다면?</h2><p>ChatGPT와 Claude를 쓰고, 프로젝트 기능은 이미 아는 회원을 따라가 보세요. 어떤 수업이 먼저 나오는지 확인할 수 있어요.</p>
+    <aside class="example"><h2>팀플 발표를 준비한다면</h2><p>‘프로젝트 관리’를 고르고 평소 쓰는 AI를 선택해 보세요. 다음 화면에서 이미 써 본 기능을 체크하면 남은 수업 중 하나를 추천해요.</p>
     <a href="#catalog">먼저 16개 수업 둘러보기 →</a></aside></section>
     ${names.length ? `<section class="sheet"><h2>이어서 연습하기</h2><div class="choices">${names.map((name,index) => `<button data-profile="${index}">${html(name)}</button>`).join('')}</div></section>` : ''}`;
   const form = document.getElementById('setup');
   document.getElementById('example').onclick = () => {
-    let n = '회의 메모 연습';
-    for (let i = 2; Object.hasOwn(profiles,n); i++) n = '회의 메모 연습 ' + i;
+    let n = '팀플 발표 준비';
+    for (let i = 2; Object.hasOwn(profiles,n); i++) n = '팀플 발표 준비 ' + i;
     form.elements.name.value = n;
-    form.elements.material.value = 'meeting';
+    form.elements.material.value = 'team';
     for (const input of form.querySelectorAll('[name=service]')) input.checked = input.value !== 'Gemini';
     form.querySelector('button[type=button]').blur();
     form.querySelector('button.primary').focus();
@@ -138,7 +138,7 @@ function home() {
     <details open><summary>왜 이렇게 추천했나요?</summary><p class="hint">${p.services.join(' · ')} 안에서 ${materials[p.material].label} 예시에 맞는 순서로 골랐어요.
     ${known ? '써 봐서 제외한 기능은 ' + html(known) + '예요.' : '아직 써 봤다고 체크한 기능이 없어요.'}
     ${p.completedAt ? '완료한 주간 예약 수업도 제외했어요.' : ''}</p></details></section>
-    <aside class="example"><h2>공통 기초</h2><p>${materials[p.material].label}로 “정리해 줘”를 더 구체적인 요청으로 바꿔 보세요.</p>${link(1,'요청 다듬기')}</aside></div>
+    <aside class="example"><h2>공통 기초</h2><p>‘${materials[p.material].label}’ 예시로 “정리해 줘”를 더 구체적인 요청으로 바꿔 보세요.</p>${link(1,'요청 다듬기')}</aside></div>
     <section class="sheet"><h2>내 학습 기록</h2><p>예약 문제 풀이 ${p.attempts.length}건 · 완료 미션 ${p.completedAt ? 1 : 0}개</p>
     <div class="actions"><a href="#history">기록 보기</a>${p.started ? link(p.started,'마지막 수업 이어보기') : ''}</div></section>`;
 }
